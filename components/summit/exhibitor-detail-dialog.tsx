@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { MapPin, Hash, Tag, NumberSquareOne } from "@phosphor-icons/react/dist/ssr";
 import type { Exhibitor } from "@/lib/types";
+import { formatHall } from "@/lib/exhibitor-filters";
 
 interface ExhibitorDetailDialogProps {
   exhibitor: Exhibitor | null;
@@ -47,9 +48,7 @@ export function ExhibitorDetailDialog({
 
           <div className={classNames.exhibitorDetailDialog52}>
             <MapPin className={classNames.commandSearch9} />
-            <span>
-              {exhibitor.hall_number ? `Hall ${exhibitor.hall_number}` : "Hall not assigned"}
-            </span>
+            <span>{formatHall(exhibitor.hall_number)}</span>
           </div>
 
           <div className={classNames.exhibitorDetailDialog53}>

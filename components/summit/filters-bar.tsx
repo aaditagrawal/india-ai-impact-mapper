@@ -32,38 +32,34 @@ export const FiltersBar = memo(function FiltersBar({
   onClear,
   hasActiveFilters,
 }: FiltersBarProps) {
-  const [localQuery, setLocalQuery] = useState(filters.query);
+  const [draft, setDraft] = useState<string | null>(null);
+  const localQuery = draft ?? filters.query;
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null);
-  // Track the last query value we sent to parent so we can distinguish
-  // external changes (e.g. "Clear all") from our own debounced updates
-  const lastSentRef = useRef(filters.query);
 
-  // Sync from parent only when query changes externally
-  if (filters.query !== lastSentRef.current) {
+  const discardDraft = useCallback(() => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
       debounceRef.current = null;
     }
-    lastSentRef.current = filters.query;
-    if (localQuery !== filters.query) {
-      setLocalQuery(filters.query);
-    }
-  }
+    setDraft(null);
+  }, []);
 
-  // Cleanup debounce on unmount
   useEffect(() => {
+    // Two history entries can have the same committed query but different drafts.
+    window.addEventListener("popstate", discardDraft);
     return () => {
+      window.removeEventListener("popstate", discardDraft);
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, []);
+  }, [discardDraft]);
 
   const handleQueryChange = useCallback(
     (value: string) => {
-      setLocalQuery(value);
+      setDraft(value);
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
         debounceRef.current = null;
-        lastSentRef.current = value;
+        setDraft(null);
         onUpdate({ query: value });
       }, 300);
     },
@@ -71,14 +67,9 @@ export const FiltersBar = memo(function FiltersBar({
   );
 
   const handleQueryClear = useCallback(() => {
-    setLocalQuery("");
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-      debounceRef.current = null;
-    }
-    lastSentRef.current = "";
+    discardDraft();
     onUpdate({ query: "" });
-  }, [onUpdate]);
+  }, [discardDraft, onUpdate]);
 
   return (
     <div className={classNames.exhibitorFiltersBar54}>

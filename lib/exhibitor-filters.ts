@@ -1,14 +1,20 @@
 import type { Exhibitor, ExhibitorFilterState } from "./types";
 
+export function exhibitorHall(raw: string) {
+  return raw && raw !== "NA" ? raw : "Unassigned";
+}
+
+export function formatHall(raw: string) {
+  const hall = exhibitorHall(raw);
+  return hall === "Unassigned" ? hall : `Hall ${hall}`;
+}
+
 export function filterExhibitors(
   exhibitors: Exhibitor[],
   filters: ExhibitorFilterState,
 ): Exhibitor[] {
   return exhibitors.filter((ex) => {
-    if (filters.hall) {
-      const hall = ex.hall_number && ex.hall_number !== "NA" ? ex.hall_number : "Unassigned";
-      if (hall !== filters.hall) return false;
-    }
+    if (filters.hall && exhibitorHall(ex.hall_number) !== filters.hall) return false;
 
     if (filters.tag && ex.tag !== filters.tag) {
       return false;

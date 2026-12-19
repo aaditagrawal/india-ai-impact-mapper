@@ -5,6 +5,7 @@ const AUDITORIUM_MAP = new Map<string, VenueZone>([
   ["plenary hall - b", "plenary-hall-b"],
   ["plenary hall b", "plenary-hall-b"],
   ["l3 plenary hall", "l3-plenary"],
+  ["plenary hall, level 3", "l3-plenary"],
   ["l2 audi 1", "l2-audi-1"],
   ["l2 audi 2", "l2-audi-2"],
   ["l2 audi ii", "l2-audi-2"],
@@ -33,7 +34,7 @@ const L1_ROOM_ZONES = new Map<number, VenueZone>([
 function extractL1RoomNumber(cleaned: string): number | null {
   let match: RegExpMatchArray | null;
 
-  match = cleaned.match(/l1 meeting room (?:no\.\s*)?(\d+)/);
+  match = cleaned.match(/l1 meeting room\.? (?:no\.\s*)?(\d+)/);
   if (match) return parseInt(match[1], 10);
 
   match = cleaned.match(/l1 mr (\d+)/);
@@ -56,18 +57,16 @@ export function normalizeAuditorium(raw: string): VenueZone | null {
   const direct = AUDITORIUM_MAP.get(cleaned);
   if (direct) return direct;
 
+  // A hall can contain a differently numbered room, e.g. Hall No. 4, Conference Room 3.
+  const hall = cleaned.match(/^hall no\.\s*(\d+)\b/);
+  if (hall) return hallNumberToZone(hall[1]);
+
   // L1 Meeting Room variants → individual zones
   const roomNum = extractL1RoomNumber(cleaned);
   const roomZone = roomNum === null ? undefined : L1_ROOM_ZONES.get(roomNum);
   if (roomZone) return roomZone;
 
   if (cleaned.startsWith("west wing")) return "west-wing";
-
-  if (cleaned.startsWith("hall no.")) {
-    if (cleaned.includes("3")) return "expo-hall-3";
-    if (cleaned.includes("4")) return "expo-hall-4";
-    if (cleaned.includes("5")) return "expo-hall-5";
-  }
 
   return null;
 }

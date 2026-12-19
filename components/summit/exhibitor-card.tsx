@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Hash } from "@phosphor-icons/react/dist/ssr";
 import type { Exhibitor } from "@/lib/types";
+import { formatHall } from "@/lib/exhibitor-filters";
 import { cn } from "@/lib/utils";
 
 interface ExhibitorCardProps {
@@ -44,7 +45,7 @@ export const ExhibitorCard = memo(function ExhibitorCard({
         )}
         <div className={classNames.exhibitorCard44}>
           <MapPin className={classNames.exhibitorCard45} />
-          <span>{exhibitor.hall_number ? `Hall ${exhibitor.hall_number}` : "Unassigned"}</span>
+          <span>{formatHall(exhibitor.hall_number)}</span>
         </div>
         <div className={classNames.exhibitorCard46}>
           <Badge variant="secondary" className={classNames.exhibitorCard47}>

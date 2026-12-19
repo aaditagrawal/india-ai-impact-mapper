@@ -8,6 +8,7 @@ import { ExhibitorCard } from "./exhibitor-card";
 import { ExhibitorDetailDialog } from "./exhibitor-detail-dialog";
 import type { Exhibitor, VenueZone } from "@/lib/types";
 import { hallNumberToZone } from "@/lib/auditorium-map";
+import { exhibitorHall, formatHall } from "@/lib/exhibitor-filters";
 
 interface ExhibitorListProps {
   exhibitors: Exhibitor[];
@@ -38,7 +39,7 @@ function groupByHall(exhibitors: Exhibitor[]): HallGroup[] {
   const groups = new Map<string, Exhibitor[]>();
 
   for (const ex of exhibitors) {
-    const hall = ex.hall_number && ex.hall_number !== "NA" ? ex.hall_number : "Unassigned";
+    const hall = exhibitorHall(ex.hall_number);
     if (!groups.has(hall)) groups.set(hall, []);
     groups.get(hall)!.push(ex);
   }
@@ -47,7 +48,7 @@ function groupByHall(exhibitors: Exhibitor[]): HallGroup[] {
     .sort(([a], [b]) => (HALL_SORT_ORDER.get(a) ?? 50) - (HALL_SORT_ORDER.get(b) ?? 50))
     .map(([hall, exs]) => ({
       hall,
-      label: hall === "Unassigned" ? "Unassigned" : `Hall ${hall}`,
+      label: formatHall(hall),
       exhibitors: exs.sort((a, b) => a.exhibitor.localeCompare(b.exhibitor)),
     }));
 }

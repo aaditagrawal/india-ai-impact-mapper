@@ -16,6 +16,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type { Session, SessionStatus, Exhibitor, AppView } from "@/lib/types";
 import { getSessionStatus, formatTimeRange } from "@/lib/time-utils";
+import { defaultSessions, moveCommandIndex } from "@/lib/command-search";
+import { formatHall } from "@/lib/exhibitor-filters";
 import { cn } from "@/lib/utils";
 
 type SearchResult =
@@ -87,7 +89,7 @@ export function CommandSearch({
         const items: SearchResult[] = exhibitors
           .slice(0, 12)
           .map((e) => ({ type: "exhibitor" as const, exhibitor: e }));
-        return { items, isDefault: true };
+        return { items, heading: "Exhibitors" };
       }
       const scored = exhibitors
         .map((e) => ({ exhibitor: e, score: scoreExhibitorMatch(e, query.trim()) }))
@@ -96,23 +98,17 @@ export function CommandSearch({
         .slice(0, 20);
       return {
         items: scored.map((r): SearchResult => ({ type: "exhibitor", exhibitor: r.exhibitor })),
-        isDefault: false,
+        heading: null,
       };
     }
 
     if (!query.trim()) {
-      const live = sessions.filter((s) => getSessionStatus(s, now) === "live").slice(0, 6);
-      const upcoming = sessions
-        .filter((s) => getSessionStatus(s, now) === "upcoming")
-        .slice(0, 12 - live.length);
-      const defaults = [...live, ...upcoming];
-      const items: SearchResult[] = (defaults.length ? defaults : sessions.slice(0, 12)).map(
-        (s) => ({
-          type: "session" as const,
-          session: s,
-        }),
-      );
-      return { items, isDefault: true };
+      const defaults = defaultSessions(sessions, now);
+      const items: SearchResult[] = defaults.sessions.map((session) => ({
+        type: "session",
+        session,
+      }));
+      return { items, heading: defaults.heading };
     }
 
     const scored = sessions
@@ -123,14 +119,18 @@ export function CommandSearch({
 
     return {
       items: scored.map((r): SearchResult => ({ type: "session", session: r.session })),
-      isDefault: false,
+      heading: null,
     };
   }, [sessions, exhibitors, query, now, view]);
 
+  function changeQuery(value: string) {
+    setQuery(value);
+    setActiveIndex(0);
+  }
+
   // Reset state when opening (during render, not in effect)
   if (open && !prevOpen) {
-    setQuery("");
-    setActiveIndex(0);
+    changeQuery("");
   }
   if (open !== prevOpen) {
     setPrevOpen(open);
@@ -170,14 +170,12 @@ export function CommandSearch({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      switch (e.key) {
+      const key = e.key;
+      switch (key) {
         case "ArrowDown":
-          e.preventDefault();
-          setActiveIndex((i) => Math.min(i + 1, results.items.length - 1));
-          break;
         case "ArrowUp":
           e.preventDefault();
-          setActiveIndex((i) => Math.max(i - 1, 0));
+          setActiveIndex((i) => moveCommandIndex(i, results.items.length, key));
           break;
         case "Enter": {
           e.preventDefault();
@@ -216,7 +214,7 @@ export function CommandSearch({
               ref={inputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => changeQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={
                 view === "exhibitors"
@@ -229,7 +227,7 @@ export function CommandSearch({
               spellCheck={false}
             />
             {query && (
-              <button onClick={() => setQuery("")} className={classNames.commandSearch11}>
+              <button onClick={() => changeQuery("")} className={classNames.commandSearch11}>
                 Clear
               </button>
             )}
@@ -244,14 +242,8 @@ export function CommandSearch({
               </div>
             ) : (
               <>
-                {results.isDefault && (
-                  <div className={classNames.commandSearch14}>
-                    {view === "exhibitors"
-                      ? "Exhibitors"
-                      : sessions.some((s) => getSessionStatus(s, now) === "live")
-                        ? "Live & Upcoming"
-                        : "Upcoming Sessions"}
-                  </div>
+                {results.heading && (
+                  <div className={classNames.commandSearch14}>{results.heading}</div>
                 )}
                 {results.items.map((item, i) => {
                   if (item.type === "exhibitor") {
@@ -399,7 +391,7 @@ function CommandExhibitorItem({
           )}
           <span className={classNames.commandSearch17}>
             <MapPin className={classNames.activeFilters3} />
-            {exhibitor.hall_number ? `Hall ${exhibitor.hall_number}` : "Unassigned"}
+            {formatHall(exhibitor.hall_number)}
           </span>
           <span className={classNames.commandSearch17}>
             <Tag className={classNames.activeFilters3} />

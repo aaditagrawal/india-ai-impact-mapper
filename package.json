@@ -10,7 +10,9 @@
     "lint:fix": "oxlint . --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify": "tla 'verification/*.tla.ts' -noTE -continue",
+    "test:browser": "node --test verification/browser.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -33,6 +35,8 @@
     "@types/react-dom": "^19.3.0",
     "oxfmt": "^0.75.0",
     "oxlint": "^1.90.0",
+    "playwright": "1.66.1",
+    "tla": "0.0.22",
     "typescript": "^7.0.2"
   },
   "packageManager": "bun@1.4.2",

@@ -1,5 +1,9 @@
 import type { Exhibitor, ExhibitorFilterState } from "./types";
 
+export function formatHall(hall: string) {
+  return hall ? `Hall ${hall}` : "Unassigned";
+}
+
 export function filterExhibitors(
   exhibitors: Exhibitor[],
   filters: ExhibitorFilterState,

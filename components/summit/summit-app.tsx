@@ -2,7 +2,7 @@
 
 import { classNames } from "@/app/ui.stylex";
 
-import { useMemo, useDeferredValue, useCallback, useState, useEffect } from "react";
+import { useMemo, useDeferredValue, useCallback, useState } from "react";
 import { CaretDown, CaretUp, MapTrifold } from "@phosphor-icons/react/dist/ssr";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SummitHeader } from "./summit-header";
@@ -19,7 +19,7 @@ import { ExhibitorDetailDialog } from "./exhibitor-detail-dialog";
 import { useFilters } from "@/hooks/use-filters";
 import { useCurrentTime } from "@/hooks/use-current-time";
 import { filterSessions, DEFAULT_FILTERS } from "@/lib/filters";
-import { filterExhibitors, DEFAULT_EXHIBITOR_FILTERS } from "@/lib/exhibitor-filters";
+import { filterExhibitors, formatHall, DEFAULT_EXHIBITOR_FILTERS } from "@/lib/exhibitor-filters";
 import { getSessionStatus } from "@/lib/time-utils";
 import { zoneToHallNumber, hallNumberToZone } from "@/lib/auditorium-map";
 import type {
@@ -37,10 +37,8 @@ interface SummitAppProps {
 }
 
 function SummitAppInner({ data, exhibitors }: SummitAppProps) {
-  const { filters, updateFilters, clearFilters } = useFilters();
+  const { filters, updateFilters, clearFilters, view, setView } = useFilters();
   const now = useCurrentTime();
-  const [view, setView] = useState<AppView>("sessions");
-  const [viewInitialized, setViewInitialized] = useState(false);
   const [mapHoveredZone, setMapHoveredZone] = useState<VenueZone | null>(null);
   const [cardHoveredZone, setCardHoveredZone] = useState<VenueZone | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -60,28 +58,6 @@ function SummitAppInner({ data, exhibitors }: SummitAppProps) {
   const clearExFilters = useCallback(() => {
     setExFilters({ ...DEFAULT_EXHIBITOR_FILTERS });
   }, []);
-
-  // Sync view to URL
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("view") === "exhibitors") {
-      setView("exhibitors");
-    }
-    setViewInitialized(true);
-  }, []);
-
-  useEffect(() => {
-    if (!viewInitialized) return;
-    const params = new URLSearchParams(window.location.search);
-    if (view === "exhibitors") {
-      params.set("view", "exhibitors");
-    } else {
-      params.delete("view");
-    }
-    const search = params.toString();
-    const url = search ? `?${search}` : window.location.pathname;
-    window.history.replaceState(null, "", url);
-  }, [view, viewInitialized]);
 
   // Defer the query so filtering doesn't block input
   const deferredQuery = useDeferredValue(filters.query);
@@ -150,11 +126,14 @@ function SummitAppInner({ data, exhibitors }: SummitAppProps) {
     setExhibitorDetailOpen(true);
   }, []);
 
-  const handleViewChange = useCallback((newView: AppView) => {
-    setView(newView);
-    setMapHoveredZone(null);
-    setCardHoveredZone(null);
-  }, []);
+  const handleViewChange = useCallback(
+    (newView: AppView) => {
+      setView(newView);
+      setMapHoveredZone(null);
+      setCardHoveredZone(null);
+    },
+    [setView],
+  );
 
   const selectedStatus = selectedSession ? getSessionStatus(selectedSession, now) : null;
 
@@ -172,7 +151,7 @@ function SummitAppInner({ data, exhibitors }: SummitAppProps) {
   }
   if (exFilters.hall) {
     exFilterChips.push({
-      label: `Hall: ${exFilters.hall === "Unassigned" ? "Unassigned" : `Hall ${exFilters.hall}`}`,
+      label: `Hall: ${formatHall(exFilters.hall)}`,
       onRemove: () => updateExFilters({ hall: "" }),
     });
   }

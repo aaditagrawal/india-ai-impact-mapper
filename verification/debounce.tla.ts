@@ -10,8 +10,8 @@ export function typeNepal() {
 }
 
 export function popState() {
-  // FiltersBar cancels only when filters.query differs from lastSentRef.current.
-  if (query !== "") pending = false;
+  // FiltersBar.discardDraft cancels even when the committed query hasn't changed.
+  pending = false;
   query = "";
   restored = true;
 }

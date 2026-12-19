@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import type { Exhibitor, ExhibitorFilterState } from "@/lib/types";
+import { exhibitorHall, formatHall } from "@/lib/exhibitor-filters";
 
 interface ExhibitorFiltersBarProps {
   filters: ExhibitorFilterState;
@@ -80,10 +81,7 @@ export const ExhibitorFiltersBar = memo(function ExhibitorFiltersBar({
   }, [exhibitors]);
 
   const uniqueHalls = useMemo(() => {
-    const halls = new Set<string>();
-    for (const e of exhibitors) {
-      halls.add(e.hall_number && e.hall_number !== "NA" ? e.hall_number : "Unassigned");
-    }
+    const halls = new Set(exhibitors.map((e) => exhibitorHall(e.hall_number)));
     return Array.from(halls).sort((a, b) => {
       if (a === "Unassigned") return 1;
       if (b === "Unassigned") return -1;
@@ -140,7 +138,7 @@ export const ExhibitorFiltersBar = memo(function ExhibitorFiltersBar({
             <SelectItem value="all">All Halls</SelectItem>
             {uniqueHalls.map((hall) => (
               <SelectItem key={hall} value={hall}>
-                {hall === "Unassigned" ? "Unassigned" : `Hall ${hall}`}
+                {formatHall(hall)}
               </SelectItem>
             ))}
           </SelectContent>

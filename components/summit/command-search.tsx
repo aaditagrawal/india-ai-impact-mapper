@@ -123,10 +123,14 @@ export function CommandSearch({
     };
   }, [sessions, exhibitors, query, now, view]);
 
+  function changeQuery(value: string) {
+    setQuery(value);
+    setActiveIndex(0);
+  }
+
   // Reset state when opening (during render, not in effect)
   if (open && !prevOpen) {
-    setQuery("");
-    setActiveIndex(0);
+    changeQuery("");
   }
   if (open !== prevOpen) {
     setPrevOpen(open);
@@ -210,7 +214,7 @@ export function CommandSearch({
               ref={inputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => changeQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={
                 view === "exhibitors"
@@ -223,7 +227,7 @@ export function CommandSearch({
               spellCheck={false}
             />
             {query && (
-              <button onClick={() => setQuery("")} className={classNames.commandSearch11}>
+              <button onClick={() => changeQuery("")} className={classNames.commandSearch11}>
                 Clear
               </button>
             )}

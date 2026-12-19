@@ -6,9 +6,9 @@ let query: keyof typeof counts = "korea";
 let index = 0;
 
 export function typeQuery(text: keyof typeof counts) {
-  // CommandSearch resets the active item when the list length changes.
-  if (counts[text] !== counts[query]) index = 0;
+  // CommandSearch.changeQuery batches these two state updates.
   query = text;
+  index = 0;
 }
 
 export function press(key: "ArrowDown" | "ArrowUp") {

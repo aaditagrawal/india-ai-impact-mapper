@@ -40,3 +40,11 @@ Session and exhibitor data lives in `/data/` as JSON files scraped from the offi
 | `bun run build` | Production build       |
 | `bun run start` | Serve production build |
 | `bun lint`      | Run Oxlint             |
+
+## Verification
+
+Run `bun test` for the data and filter regressions and `bun run verify -frame` for the bounded [TLA-ts](https://tla-ts.com) checks. The checker runs locally with Node.js. `-frame` prints the action domains and properties, and `-continue` in the script reports failures beyond the first one.
+
+The models in `verification/` call the venue, exhibitor, session, time and command helpers directly. The venue table covers each distinct auditorium in the bundled schedule. The other models use small fixtures and boundary values. History, debounce and query changes model React events as atomic steps. Keep these actions in sync with the handlers. A pass covers the specified safety properties within those bounds only.
+
+To test those events in Chromium, run `bunx playwright install chromium --only-shell`, then `bun run build && bun run start`. In a second terminal run `bun run test:browser` with the same `PORT` (default 3000).
